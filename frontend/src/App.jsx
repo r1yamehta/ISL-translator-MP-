@@ -1,4 +1,4 @@
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
 import HowItWorksPage from './pages/HowItWorksPage';
@@ -35,6 +35,7 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/translator" element={<LiveTranslatorPage />} />
           <Route path="/how-it-works" element={<HowItWorksPage />} />
+          <Route path="/signing-guide" element={<Navigate to="/how-it-works" replace />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Layout>
