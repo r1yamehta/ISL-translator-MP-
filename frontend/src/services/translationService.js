@@ -1,46 +1,61 @@
-/**
- * Translation service abstraction layer.
- * Connects the UI to sign recognition endpoints when available.
- */
 
-const SIMULATED_DEMO_SAMPLES = [
-  {
-    id: 'demo-greeting',
-    label: 'Greeting Sample',
-    glossTokens: ['HELLO', 'NICE', 'MEET', 'YOU'],
-    translatedText: 'Hello, it is nice to meet you.',
-  },
-  {
-    id: 'demo-assistance',
-    label: 'Help Request Sample',
-    glossTokens: ['PLEASE', 'HELP', 'ME', 'WATER'],
-    translatedText: 'Please help me, I need water.',
-  },
-  {
-    id: 'demo-gratitude',
-    label: 'Gratitude Sample',
-    glossTokens: ['THANK_YOU', 'GOOD', 'MORNING'],
-    translatedText: 'Good morning, thank you.',
-  },
-];
+const API_URL = 'http://127.0.0.1:8000';
 
-/**
- * Placeholder request handler for captured frames.
- * Returns an offline status without fabricating recognition results.
- */
-export async function submitCapturedFrame(_frameData) {
-  return {
-    connected: false,
-    glossTokens: [],
-    translatedText: '',
-    statusMessage:
-      'Your frame was captured. Live sign recognition is currently offline.',
-  };
+export async function submitCapturedFrame(frame) {
+  try {
+    const response = await fetch(`${API_URL}/recognize`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        image: frame.dataUrl,
+        width: frame.width,
+        height: frame.height,
+      }),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.detail || 'Recognition request failed');
+    }
+
+    return {
+      connected: true,
+      glossTokens: result.glossTokens || [],
+      translatedText: result.translatedText || '',
+      statusMessage: result.statusMessage || 'Recognition completed.',
+    };
+  } catch (error) {
+    return {
+      connected: false,
+      glossTokens: [],
+      translatedText: '',
+      statusMessage: error.message || 'Could not connect to backend.',
+    };
+  }
 }
 
-/**
- * Returns explicitly labelled simulated preview samples.
- */
 export function getSimulatedDemoSamples() {
-  return SIMULATED_DEMO_SAMPLES;
+  return [
+    {
+      id: 'demo-greeting',
+      label: 'Greeting Sample',
+      glossTokens: ['HELLO', 'NICE', 'MEET', 'YOU'],
+      translatedText: 'Hello, it is nice to meet you.',
+    },
+    {
+      id: 'demo-assistance',
+      label: 'Help Request Sample',
+      glossTokens: ['PLEASE', 'HELP', 'ME', 'WATER'],
+      translatedText: 'Please help me, I need water.',
+    },
+    {
+      id: 'demo-gratitude',
+      label: 'Gratitude Sample',
+      glossTokens: ['THANK_YOU', 'GOOD', 'MORNING'],
+      translatedText: 'Good morning, thank you.',
+    },
+  ];
 }
