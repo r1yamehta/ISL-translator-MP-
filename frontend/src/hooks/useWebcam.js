@@ -144,63 +144,66 @@ export function useWebcam() {
     }
   }, [stopTracks]);
 
-  const captureFrame = useCallback(() => {
-    const video = videoRef.current;
-    if (!video || status !== CAMERA_STATUS.ACTIVE) {
-      return null;
-    }
+  const captureFrame = useCallback(
+    ({ mirrored = true } = {}) => {
+      const video = videoRef.current;
+      if (!video || status !== CAMERA_STATUS.ACTIVE) {
+        return null;
+      }
 
-    const width = video.videoWidth;
-    const height = video.videoHeight;
+      const width = video.videoWidth;
+      const height = video.videoHeight;
 
-    if (!width || !height) {
-      setErrorMessage('Video stream is still initializing. Wait a moment before capturing a frame.');
-      return null;
-    }
+      if (!width || !height) {
+        setErrorMessage('Video stream is still initializing. Wait a moment before capturing a frame.');
+        return null;
+      }
 
-    let canvas = canvasRef.current;
-    if (!canvas) {
-      canvas = document.createElement('canvas');
-      canvasRef.current = canvas;
-    }
+      let canvas = canvasRef.current;
+      if (!canvas) {
+        canvas = document.createElement('canvas');
+        canvasRef.current = canvas;
+      }
 
-    canvas.width = width;
-    canvas.height = height;
+      canvas.width = width;
+      canvas.height = height;
 
-    const context = canvas.getContext('2d');
-    if (!context) {
-      setErrorMessage('Canvas 2D context is unavailable in this browser.');
-      return null;
-    }
+      const context = canvas.getContext('2d');
+      if (!context) {
+        setErrorMessage('Canvas 2D context is unavailable in this browser.');
+        return null;
+      }
 
-    // Mirror horizontally to match the self-view preview
-    context.save();
-    context.translate(width, 0);
-    context.scale(-1, 1);
-    context.drawImage(video, 0, 0, width, height);
-    context.restore();
+      context.save();
+      if (mirrored) {
+        context.translate(width, 0);
+        context.scale(-1, 1);
+      }
+      context.drawImage(video, 0, 0, width, height);
+      context.restore();
 
-    const dataUrl = canvas.toDataURL('image/png');
-    const frameRecord = {
-      dataUrl,
-      width,
-      height,
-      capturedAt: new Date().toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-      }),
-    };
+      const dataUrl = canvas.toDataURL('image/png');
+      const frameRecord = {
+        dataUrl,
+        width,
+        height,
+        capturedAt: new Date().toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        }),
+      };
 
-    setCapturedFrame(frameRecord);
-    return frameRecord;
-  }, [status]);
+      setCapturedFrame(frameRecord);
+      return frameRecord;
+    },
+    [status]
+  );
 
   const clearCapturedFrame = useCallback(() => {
     setCapturedFrame(null);
   }, []);
 
-  // Ensure tracks are always stopped when leaving the page or unmounting
   useEffect(() => {
     return () => {
       stopTracks();

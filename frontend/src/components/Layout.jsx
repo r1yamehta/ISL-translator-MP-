@@ -6,6 +6,7 @@ import Footer from './Footer';
 const ROUTE_TITLES = {
   '/': 'Home | ISL Translator',
   '/translator': 'Live Translator | ISL Translator',
+  '/signing-guide': 'Signing Guide | ISL Translator',
   '/how-it-works': 'How It Works | ISL Translator',
 };
 

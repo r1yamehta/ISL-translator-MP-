@@ -20,13 +20,13 @@ export default function HowItWorksPage() {
           <span className="section-eyebrow">User Guide</span>
           <h1 className="page-title">How to Use ISL Translator</h1>
           <p className="page-lead">
-            A step-by-step guide to setting up your camera, signing clearly, and using the
-            controls in the Live Translator workspace.
+            A quick step-by-step manual for setting up your webcam, framing your signs, and using
+            the output controls.
           </p>
         </div>
       </div>
 
-      <section id="guide" className="section" style={{ paddingBlockStart: '2rem', scrollMarginTop: '4.75rem' }}>
+      <section id="guide" className="section" style={{ scrollMarginTop: '4.75rem' }}>
         <div className="container">
           <div className="section-header">
             <span className="section-eyebrow">Step-by-Step Guide</span>
@@ -92,16 +92,16 @@ export default function HowItWorksPage() {
                   <strong>Translated Text:</strong> Shows the complete, easy-to-read sentence.
                 </li>
                 <li>
-                  <strong>Copy Text:</strong> Copies the translated sentence to your clipboard so
-                  you can paste it anywhere.
+                  <strong>Speak &amp; Copy Text:</strong> Listen to the translated sentence aloud or
+                  copy it to your clipboard in one click.
                 </li>
                 <li>
                   <strong>Clear:</strong> Removes the captured snapshot and clears the text fields
                   so you can start fresh.
                 </li>
                 <li>
-                  <strong>Sample Preview:</strong> Lets you preview example glosses and sentences
-                  on screen at any time.
+                  <strong>Interactive Sample Builder:</strong> Click sample sign words to preview
+                  how they combine into readable English sentences.
                 </li>
               </ul>
             </article>
@@ -126,8 +126,8 @@ export default function HowItWorksPage() {
               <div>
                 <h2 className="section-title">Ready to Try It?</h2>
                 <p className="section-lead">
-                  Open the Live Translator to test your webcam preview, capture a frame, or preview
-                  sample output.
+                  Explore the interactive Signing Guide to check your posture, or open the Live
+                  Translator right away.
                 </p>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}>
@@ -135,6 +135,9 @@ export default function HowItWorksPage() {
                   <CameraIcon size={18} />
                   <span>Open Live Translator</span>
                   <ArrowRightIcon size={16} />
+                </Link>
+                <Link to="/signing-guide" className="btn btn-secondary">
+                  Interactive Signing Guide
                 </Link>
               </div>
             </div>

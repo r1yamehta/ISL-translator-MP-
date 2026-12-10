@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
+import { GLOSS_CHIPS } from '../services/translationService';
 import {
   AlertIcon,
   CheckIcon,
+  CloseIcon,
   CopyIcon,
   InfoIcon,
   LayersIcon,
+  StopCircleIcon,
   TrashIcon,
+  VolumeIcon,
 } from './Icons';
 import StatusBadge from './StatusBadge';
 
@@ -29,10 +33,21 @@ const OUTPUT_BADGE_MAP = {
   },
 };
 
+function selectEnglishVoice(voices) {
+  if (!voices || voices.length === 0) return null;
+  return (
+    voices.find((v) => v.lang.toLowerCase() === 'en-in') ||
+    voices.find((v) => v.lang.toLowerCase().startsWith('en')) ||
+    null
+  );
+}
+
 export default function OutputPanel({
   outputState,
   demoSamples,
   onLoadDemoSample,
+  onAddGlossChip,
+  onRemoveGlossIndex,
   onClearAll,
   hasCapturedFrame,
 }) {
@@ -40,16 +55,35 @@ export default function OutputPanel({
   const badge = OUTPUT_BADGE_MAP[status] || OUTPUT_BADGE_MAP[OUTPUT_STATUS.EMPTY];
 
   const [copyFeedback, setCopyFeedback] = useState({ message: '', isError: false });
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [speechRate, setSpeechRate] = useState(1);
+  const [speechNotice, setSpeechNotice] = useState('');
+
   const feedbackTimerRef = useRef(null);
   const lastAnnouncementRef = useRef('');
+
+  const speechSupported =
+    typeof window !== 'undefined' &&
+    'speechSynthesis' in window &&
+    typeof SpeechSynthesisUtterance !== 'undefined';
 
   useEffect(() => {
     return () => {
       if (feedbackTimerRef.current) {
         clearTimeout(feedbackTimerRef.current);
       }
+      if (speechSupported) {
+        window.speechSynthesis.cancel();
+      }
     };
-  }, []);
+  }, [speechSupported]);
+
+  useEffect(() => {
+    if (speechSupported) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+    }
+  }, [translatedText, speechSupported]);
 
   async function handleCopyText() {
     if (!translatedText) return;
@@ -78,6 +112,43 @@ export default function OutputPanel({
     feedbackTimerRef.current = setTimeout(() => {
       setCopyFeedback({ message: '', isError: false });
     }, 2200);
+  }
+
+  function handleToggleSpeak() {
+    if (!translatedText) return;
+    if (!speechSupported) {
+      setSpeechNotice('Voice playback is not supported in this browser.');
+      return;
+    }
+
+    setSpeechNotice('');
+
+    if (isSpeaking) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(translatedText);
+    const voices = window.speechSynthesis.getVoices();
+    const matchedVoice = selectEnglishVoice(voices);
+    if (matchedVoice) {
+      utterance.voice = matchedVoice;
+    }
+    utterance.lang = 'en-IN';
+    utterance.rate = speechRate;
+
+    utterance.onstart = () => setIsSpeaking(true);
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = (event) => {
+      setIsSpeaking(false);
+      if (event?.error !== 'canceled' && event?.error !== 'interrupted') {
+        setSpeechNotice('Audio playback is unavailable in this browser environment.');
+      }
+    };
+
+    window.speechSynthesis.speak(utterance);
   }
 
   const canClear =
@@ -109,8 +180,8 @@ export default function OutputPanel({
                 Simulated Sample ({demoLabel})
               </p>
               <p>
-                This is simulated example text for previewing the display. It was not translated
-                from your camera.
+                This is simulated example text for previewing the display and voice playback. It
+                was not translated from your camera.
               </p>
             </div>
           </div>
@@ -155,11 +226,24 @@ export default function OutputPanel({
             aria-live="polite"
           >
             {glossTokens.length > 0 ? (
-              glossTokens.map((token, idx) => (
-                <span key={`${token}-${idx}`} className="gloss-token">
-                  {token}
-                </span>
-              ))
+              glossTokens.map((token, idx) =>
+                isSimulated ? (
+                  <button
+                    key={`${token}-${idx}`}
+                    type="button"
+                    className="gloss-token gloss-token--removable"
+                    aria-label={`Remove ${token}`}
+                    onClick={() => onRemoveGlossIndex(idx)}
+                  >
+                    <span>{token}</span>
+                    <CloseIcon size={12} />
+                  </button>
+                ) : (
+                  <span key={`${token}-${idx}`} className="gloss-token">
+                    {token}
+                  </span>
+                )
+              )
             ) : (
               <span className="output-empty-text">
                 Recognised sign words will appear here.
@@ -184,8 +268,8 @@ export default function OutputPanel({
               <p>{translatedText}</p>
             ) : (
               <p className="output-empty-text">
-                No translated text yet. Start your camera to capture a frame, or select a sample
-                preview below to see how translated sentences look.
+                No translated text yet. Start your camera to capture a frame, or click sign words
+                below to build a sample sentence and hear it read aloud.
               </p>
             )}
           </div>
@@ -206,6 +290,31 @@ export default function OutputPanel({
               )}
               <span>Copy Text</span>
             </button>
+
+            <button
+              type="button"
+              className={`btn ${isSpeaking ? 'btn-danger-outline' : 'btn-subtle-blue'}`}
+              onClick={handleToggleSpeak}
+              disabled={!translatedText}
+            >
+              {isSpeaking ? <StopCircleIcon size={16} /> : <VolumeIcon size={16} />}
+              <span>{isSpeaking ? 'Stop Audio' : 'Speak'}</span>
+            </button>
+
+            <label htmlFor="speech-rate-select" className="visually-hidden">
+              Speech playback speed
+            </label>
+            <select
+              id="speech-rate-select"
+              className="rate-select"
+              value={speechRate}
+              onChange={(e) => setSpeechRate(parseFloat(e.target.value))}
+              aria-label="Speech speed"
+            >
+              <option value={0.85}>0.85&times;</option>
+              <option value={1}>1.0&times;</option>
+              <option value={1.2}>1.2&times;</option>
+            </select>
 
             <span
               role="status"
@@ -228,20 +337,41 @@ export default function OutputPanel({
           </button>
         </div>
 
+        {speechNotice && (
+          <p className="result-count" role="status">
+            {speechNotice}
+          </p>
+        )}
+
         <div className="demo-controls-box">
           <p className="demo-controls-box__title">
-            Sample Preview (Simulated Data)
+            Interactive Sample Builder (Simulated Preview)
           </p>
           <p className="demo-controls-box__desc">
-            Try an example below to see how gloss words and translated sentences are displayed:
+            Tap sign words to build a sample sentence (or pick a preset), then click{' '}
+            <strong>Speak</strong> to hear it read aloud:
           </p>
+
+          <div className="gloss-chip-picker" role="group" aria-label="Add sign word">
+            {GLOSS_CHIPS.map((chip) => (
+              <button
+                key={chip.token}
+                type="button"
+                className="gloss-chip-btn"
+                onClick={() => onAddGlossChip(chip.token)}
+              >
+                + {chip.token}
+              </button>
+            ))}
+          </div>
+
           <div className="demo-controls-box__actions">
             {demoSamples.map((sample) => (
               <button
                 key={sample.id}
                 type="button"
                 className="btn btn-subtle-blue"
-                style={{ minBlockSize: '2.25rem', padding: '0.35rem 0.75rem', fontSize: '0.8125rem' }}
+                style={{ minBlockSize: '2.15rem', padding: '0.3rem 0.68rem', fontSize: '0.8rem' }}
                 onClick={() => onLoadDemoSample(sample)}
               >
                 {sample.label}

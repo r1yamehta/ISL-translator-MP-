@@ -5,6 +5,7 @@ import { BrandMarkIcon, CloseIcon, MenuIcon } from './Icons';
 const NAV_ITEMS = [
   { to: '/', label: 'Home', end: true },
   { to: '/translator', label: 'Live Translator' },
+  { to: '/signing-guide', label: 'Signing Guide' },
   { to: '/how-it-works', label: 'How It Works' },
 ];
 
