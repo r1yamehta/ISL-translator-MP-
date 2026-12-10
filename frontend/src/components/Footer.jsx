@@ -37,7 +37,6 @@ export default function Footer() {
             <ul className="footer-links">
               <li><Link to="/">Home</Link></li>
               <li><Link to="/translator">Live Translator</Link></li>
-              <li><Link to="/signing-guide">Signing Guide</Link></li>
               <li><Link to="/how-it-works">How It Works</Link></li>
             </ul>
           </nav>
@@ -45,6 +44,7 @@ export default function Footer() {
           <div>
             <h2 className="footer-heading">User Guide</h2>
             <ul className="footer-links">
+              <li><Link to="/how-it-works#interactive">Interactive Signing Guide</Link></li>
               <li><Link to="/how-it-works#guide">Step-by-Step Guide</Link></li>
               <li><Link to="/how-it-works#tips">Framing &amp; Lighting Tips</Link></li>
               <li><Link to="/how-it-works#troubleshooting">Camera Troubleshooting</Link></li>

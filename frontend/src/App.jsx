@@ -1,9 +1,8 @@
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
 import HowItWorksPage from './pages/HowItWorksPage';
 import LiveTranslatorPage from './pages/LiveTranslatorPage';
-import SigningGuidePage from './pages/SigningGuidePage';
 
 function NotFoundPage() {
   return (
@@ -35,8 +34,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/translator" element={<LiveTranslatorPage />} />
-          <Route path="/signing-guide" element={<SigningGuidePage />} />
           <Route path="/how-it-works" element={<HowItWorksPage />} />
+          <Route path="/signing-guide" element={<Navigate to="/how-it-works" replace />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Layout>
