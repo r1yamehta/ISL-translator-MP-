@@ -17,15 +17,15 @@ const KEY_FEATURES = [
     icon: CameraIcon,
   },
   {
-    title: 'Clear Frame Capture',
+    title: 'Record One Letter',
     description:
-      'Capture a crisp snapshot of your signing posture anytime using the built-in frame capture control.',
+      'Record and preview one ISL alphabet per clip.',
     icon: CaptureIcon,
   },
   {
-    title: 'Readable Gloss & Text',
+    title: 'Confirm Each Letter',
     description:
-      'Displays both key sign words (glosses) and full readable sentences side by side with one-click Copy and Clear.',
+      'Review the prediction and confirm or correct it before building a word.',
     icon: LayersIcon,
   },
   {
@@ -72,7 +72,7 @@ function HeroVisual() {
         </text>
         <rect x="116" y="212" width="80" height="24" rx="5" fill="#ffffff" stroke="#93c5fd" />
         <text x="156" y="227" fontSize="9.5" fontWeight="600" fill="#1e40af" textAnchor="middle" fontFamily="sans-serif">
-          Capture Frame
+          Record Clip
         </text>
 
         {/* Arrow */}
@@ -135,8 +135,7 @@ export default function HomePage() {
             </h1>
             <p className="hero-description">
               A clean, easy-to-use web workspace for Indian Sign Language (ISL) communication.
-              Turn on your webcam, frame your signing clearly, capture frames, and read or copy
-              translated text in one place.
+              Record one fingerspelled alphabet at a time, then confirm or correct each prediction to build a word.
             </p>
             <div className="hero-actions">
               <Link to="/translator" className="btn btn-primary">

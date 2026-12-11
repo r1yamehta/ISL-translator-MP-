@@ -70,11 +70,16 @@ export default function CameraPanel({
   status,
   errorMessage,
   streamInfo,
-  capturedFrame,
+  recordedClip,
+  recordingStatus,
+  recordingError,
+  onStartRecording,
+  onStopRecording,
+  onSubmitRecording,
+  onClearClip,
+  processing,
   onStartCamera,
   onStopCamera,
-  onCaptureFrame,
-  onClearFrame,
 }) {
   const [showGuide, setShowGuide] = useState(true);
   const [isMirrored, setIsMirrored] = useState(true);
@@ -170,12 +175,13 @@ export default function CameraPanel({
             <button
               type="button"
               className="btn btn-secondary"
-              onClick={() => onCaptureFrame({ mirrored: isMirrored })}
-              disabled={!isActive}
+              onClick={onStartRecording}
+              disabled={!isActive || recordingStatus !== 'idle' || processing}
             >
               <CaptureIcon size={18} />
-              <span>Capture Frame</span>
+              <span>Start Recording</span>
             </button>
+            <button type="button" className="btn btn-danger-outline" onClick={onStopRecording} disabled={recordingStatus !== 'recording'}><StopCircleIcon size={18} /><span>Stop Recording</span></button>
           </div>
 
           <div className="camera-toggles">
@@ -212,45 +218,32 @@ export default function CameraPanel({
           </p>
         )}
 
-        {capturedFrame && (
+        {recordingError && <div className="notice-banner notice-banner--error" role="alert">{recordingError}</div>}
+        {recordingStatus !== 'idle' && <p role="status">{recordingStatus === 'recording' ? 'Recording one letter…' : 'Finishing recording…'}</p>}
+        {recordedClip && (
           <div className="captured-frame-card" aria-live="polite">
             <div className="captured-frame-card__header">
-              <strong>Captured Frame</strong>
+              <strong>Recorded clip</strong>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-                <a
-                  href={capturedFrame.dataUrl}
-                  download={`isl-frame-${capturedFrame.capturedAt.replace(/[: ]/g, '-')}.png`}
-                  className="btn btn-subtle-blue"
-                  style={{ minBlockSize: '2rem', padding: '0.25rem 0.65rem', fontSize: '0.8125rem' }}
-                >
-                  <DownloadIcon size={14} />
-                  <span>Download PNG</span>
-                </a>
                 <button
                   type="button"
                   className="btn btn-secondary"
                   style={{ minBlockSize: '2rem', padding: '0.25rem 0.65rem', fontSize: '0.8125rem' }}
-                  onClick={onClearFrame}
+                  onClick={onClearClip}
+                  disabled={processing}
                 >
                   <TrashIcon size={14} />
-                  <span>Remove Frame</span>
+                  <span>Discard Clip</span>
                 </button>
               </div>
             </div>
             <div className="captured-frame-card__layout">
-              <img
-                src={capturedFrame.dataUrl}
-                alt={`Captured webcam frame at ${capturedFrame.capturedAt}`}
+              <video
+                src={recordedClip.url}
+                controls playsInline aria-label="Recorded clip preview"
                 className="captured-frame-thumb"
               />
-              <div className="captured-frame-meta">
-                <span>
-                  <strong>Size:</strong> {capturedFrame.width} &times; {capturedFrame.height} px
-                </span>
-                <span>
-                  <strong>Captured at:</strong> {capturedFrame.capturedAt}
-                </span>
-              </div>
+              <button type="button" className="btn btn-primary" disabled={processing} onClick={onSubmitRecording}>{processing ? 'Processing…' : 'Submit Recording'}</button>
             </div>
           </div>
         )}
@@ -262,8 +255,7 @@ export default function CameraPanel({
             <li>Click <strong>Start Camera</strong> and allow camera access when prompted.</li>
             <li>Keep your upper body and both hands clearly visible inside the dashed boundary.</li>
             <li>
-              Click <strong>Capture Frame</strong> to take a snapshot, and click{' '}
-              <strong>Stop Camera</strong> when finished.
+              Record one letter, stop the recording, preview and submit it. The mirror control changes the preview only.
             </li>
           </ol>
         </div>

@@ -67,11 +67,68 @@ export function useWebcam() {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const streamRef = useRef(null);
+  const recorderRef = useRef(null);
+  const chunksRef = useRef([]);
+  const timerRef = useRef(null);
+  const clipUrlRef = useRef(null);
+  const generationRef = useRef(0);
 
   const [status, setStatus] = useState(CAMERA_STATUS.IDLE);
   const [errorMessage, setErrorMessage] = useState('');
   const [capturedFrame, setCapturedFrame] = useState(null);
   const [streamInfo, setStreamInfo] = useState(null);
+  const [recordingStatus, setRecordingStatus] = useState('idle');
+  const [recordingError, setRecordingError] = useState('');
+  const [recordedClip, setRecordedClip] = useState(null);
+
+  const clearClip = useCallback(() => {
+    if (clipUrlRef.current) URL.revokeObjectURL(clipUrlRef.current);
+    clipUrlRef.current = null;
+    setRecordedClip(null);
+  }, []);
+
+  const stopRecording = useCallback(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = null;
+    const recorder = recorderRef.current;
+    if (recorder && recorder.state !== 'inactive') {
+      setRecordingStatus('stopping');
+      recorder.stop();
+    }
+  }, []);
+
+  const startRecording = useCallback(() => {
+    if (!streamRef.current || recorderRef.current || status !== CAMERA_STATUS.ACTIVE) return false;
+    if (typeof MediaRecorder === 'undefined') { setRecordingError('This browser cannot record video.'); return false; }
+    const type = ['video/webm;codecs=vp8', 'video/webm;codecs=vp9', 'video/webm'].find((item) => MediaRecorder.isTypeSupported(item));
+    if (!type) { setRecordingError('This browser cannot record WebM.'); return false; }
+    try {
+      clearClip(); setRecordingError(''); chunksRef.current = [];
+      let size = 0;
+      let failed = false;
+      const recorder = new MediaRecorder(streamRef.current, { mimeType: type });
+      recorderRef.current = recorder;
+      recorder.ondataavailable = ({ data }) => {
+        size += data.size;
+        if (size > 25 * 1024 * 1024) { failed = true; chunksRef.current = []; setRecordingError('Recording exceeds 25 MiB.'); stopRecording(); }
+        else if (data.size && !failed) chunksRef.current.push(data);
+      };
+      recorder.onerror = () => { failed = true; setRecordingError('Recording failed. Please retry.'); };
+      recorder.onstop = () => {
+        if (timerRef.current) clearTimeout(timerRef.current);
+        timerRef.current = null; recorderRef.current = null; setRecordingStatus('idle');
+        if (failed) { chunksRef.current = []; return; }
+        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || type });
+        chunksRef.current = [];
+        if (!blob.size) { setRecordingError('The recording is empty. Please retry.'); return; }
+        const url = URL.createObjectURL(blob); clipUrlRef.current = url;
+        setRecordedClip({ blob, url, fileName: 'isl-letter.webm' });
+      };
+      recorder.start(500); setRecordingStatus('recording');
+      timerRef.current = setTimeout(stopRecording, 30000);
+      return true;
+    } catch { recorderRef.current = null; setRecordingError('Could not start recording.'); return false; }
+  }, [clearClip, status, stopRecording]);
 
   const stopTracks = useCallback(() => {
     if (streamRef.current) {
@@ -86,11 +143,13 @@ export function useWebcam() {
   }, []);
 
   const stopCamera = useCallback(() => {
+    generationRef.current += 1;
+    stopRecording();
     stopTracks();
     setStreamInfo(null);
     setErrorMessage('');
     setStatus(CAMERA_STATUS.IDLE);
-  }, [stopTracks]);
+  }, [stopTracks, stopRecording]);
 
   const startCamera = useCallback(async () => {
     if (
@@ -108,6 +167,7 @@ export function useWebcam() {
     stopTracks();
     setErrorMessage('');
     setStatus(CAMERA_STATUS.REQUESTING);
+    const generation = ++generationRef.current;
 
     try {
       const mediaStream = await navigator.mediaDevices.getUserMedia({
@@ -119,6 +179,8 @@ export function useWebcam() {
         audio: false,
       });
 
+      if (generation !== generationRef.current) { mediaStream.getTracks().forEach((track) => track.stop()); return; }
+
       streamRef.current = mediaStream;
       const [videoTrack] = mediaStream.getVideoTracks();
       const settings = videoTrack ? videoTrack.getSettings() : {};
@@ -129,6 +191,7 @@ export function useWebcam() {
           // Autoplay promise may resolve asynchronously once metadata arrives
         });
       }
+      if (generation !== generationRef.current) return;
 
       setStreamInfo({
         label: videoTrack?.label || 'Webcam',
@@ -137,6 +200,7 @@ export function useWebcam() {
       });
       setStatus(CAMERA_STATUS.ACTIVE);
     } catch (err) {
+      if (generation !== generationRef.current) return;
       stopTracks();
       const mapped = mapMediaError(err);
       setStatus(mapped.status);
@@ -206,6 +270,15 @@ export function useWebcam() {
 
   useEffect(() => {
     return () => {
+      generationRef.current += 1;
+      if (timerRef.current) clearTimeout(timerRef.current);
+      if (recorderRef.current) {
+        recorderRef.current.onstop = null;
+        recorderRef.current.ondataavailable = null;
+        recorderRef.current.onerror = null;
+        if (recorderRef.current.state !== 'inactive') recorderRef.current.stop();
+      }
+      if (clipUrlRef.current) URL.revokeObjectURL(clipUrlRef.current);
       stopTracks();
     };
   }, [stopTracks]);
@@ -220,5 +293,6 @@ export function useWebcam() {
     stopCamera,
     captureFrame,
     clearCapturedFrame,
+    recordingStatus, recordingError, recordedClip, startRecording, stopRecording, clearClip,
   };
 }

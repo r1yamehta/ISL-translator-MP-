@@ -13,15 +13,15 @@ export const HOME_OVERVIEW_STEPS = [
   },
   {
     step: '03',
-    title: 'Sign & Capture Frame',
+    title: 'Record One Letter',
     description:
-      'Keep your upper body and both hands clearly visible, then click "Capture Frame" when signing.',
+      'Keep both hands visible and record one alphabet per clip.',
   },
   {
     step: '04',
     title: 'Read, Copy, or Clear',
     description:
-      'View the sign gloss and translated text on the right panel, copy it with one click, or clear to start fresh.',
+      'Submit the clip, confirm or correct the predicted letter, and repeat to build a word.',
   },
 ];
 
@@ -49,17 +49,17 @@ export const USER_MANUAL_STEPS = [
   },
   {
     number: 4,
-    title: 'Capture a Frame',
-    summary: 'Click Capture Frame while signing to take a clear snapshot from your live video.',
+    title: 'Record a Letter',
+    summary: 'Start recording, sign one alphabet, then stop recording.',
     details:
-      'A thumbnail of the captured frame appears below the camera controls so you can verify clarity or discard it anytime.',
+      'Preview the clip and submit or discard it.',
   },
   {
     number: 5,
     title: 'Review, Copy, or Clear Output',
-    summary: 'Check the Recognised Sign / Gloss and Translated Text areas in the right-hand panel.',
+    summary: 'Review the prediction and explicitly confirm or correct the letter.',
     details:
-      'Use Copy Text to copy the sentence to your clipboard, or Clear to reset both the captured frame and text output.',
+      'Repeat for each letter; use Backspace, Clear Word, Finalise Word, or Copy Text to manage the word.',
   },
   {
     number: 6,

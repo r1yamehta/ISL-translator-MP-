@@ -142,23 +142,19 @@ export default function HowItWorksPage() {
                   </div>
                   <ul className="about-list">
                     <li>
-                      <strong>Recognised Sign / Gloss:</strong> Shows individual key sign words (for
-                      example, <code>HELLO</code> or <code>THANK_YOU</code>).
+                      <strong>Prediction:</strong> Shows one candidate letter and model scores, which are not calibrated probabilities.
                     </li>
                     <li>
-                      <strong>Translated Text:</strong> Shows the complete, easy-to-read sentence.
+                      <strong>Confirm or correct:</strong> Explicitly choose each letter before it is added to your word.
                     </li>
                     <li>
-                      <strong>Speak &amp; Copy Text:</strong> Listen to the translated sentence aloud or
-                      copy it to your clipboard in one click.
+                      <strong>Copy Text:</strong> Copy your assembled letters to the clipboard.
                     </li>
                     <li>
-                      <strong>Clear:</strong> Removes the captured snapshot and clears the text fields
-                      so you can start fresh.
+                      <strong>Clear Word:</strong> Removes the confirmed letters so you can start fresh.
                     </li>
                     <li>
-                      <strong>Interactive Sample Builder:</strong> Click sample sign words to preview
-                      how they combine into readable English sentences.
+                      <strong>Retry Recording:</strong> Discards the current attempt without changing confirmed letters.
                     </li>
                   </ul>
                 </article>

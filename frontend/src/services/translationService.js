@@ -6,6 +6,17 @@
 
 const API_URL = 'http://127.0.0.1:8000';
 
+export async function submitRecordedClip(clip, signal) {
+  const form = new FormData();
+  form.append('video', clip.blob, clip.fileName);
+  const response = await fetch(`${import.meta.env.VITE_API_URL || API_URL}/recognize/video`, { method: 'POST', body: form, signal });
+  const data = await response.json();
+  if (!response.ok) throw new Error(typeof data.message === 'string' ? data.message : 'Recognition request failed.');
+  if (!['high_confidence', 'confirmation_required', 'retry'].includes(data.status)) throw new Error('Invalid recognition response.');
+  if (data.status !== 'retry' && (!/^[A-Z]$/.test(data.prediction) || !Array.isArray(data.candidates) || typeof data.confidence !== 'number')) throw new Error('Invalid prediction response.');
+  return data;
+}
+
 const SIMULATED_DEMO_SAMPLES = [
   {
     id: 'demo-greeting',
