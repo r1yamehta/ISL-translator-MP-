@@ -1,6 +1,7 @@
 """Video landmark extraction based on ISL_Webcam_Extraction.ipynb."""
 import math
 import os
+from pathlib import Path
 
 import cv2
 import mediapipe as mp
@@ -28,7 +29,7 @@ def landmarks(items, count):
 
 
 def extract_video_features(path):
-    model_path = os.environ.get('HOLISTIC_MODEL_PATH', 'holistic_landmarker.task')
+    model_path = os.environ.get('HOLISTIC_MODEL_PATH', str(Path(__file__).with_name('holistic_landmarker.task')))
     if not os.path.isfile(model_path):
         raise ExtractionUnavailable('MediaPipe holistic model asset is unavailable; set HOLISTIC_MODEL_PATH.')
     cap = cv2.VideoCapture(path)

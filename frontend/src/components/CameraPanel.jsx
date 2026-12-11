@@ -72,6 +72,7 @@ export default function CameraPanel({
   streamInfo,
   recordedClip,
   recordingStatus,
+  recordingLabel = 'letter',
   recordingError,
   onStartRecording,
   onStopRecording,
@@ -219,7 +220,7 @@ export default function CameraPanel({
         )}
 
         {recordingError && <div className="notice-banner notice-banner--error" role="alert">{recordingError}</div>}
-        {recordingStatus !== 'idle' && <p role="status">{recordingStatus === 'recording' ? 'Recording one letter…' : 'Finishing recording…'}</p>}
+        {recordingStatus !== 'idle' && <p role="status">{recordingStatus === 'recording' ? `Recording one ${recordingLabel}…` : 'Finishing recording…'}</p>}
         {recordedClip && (
           <div className="captured-frame-card" aria-live="polite">
             <div className="captured-frame-card__header">
@@ -255,7 +256,7 @@ export default function CameraPanel({
             <li>Click <strong>Start Camera</strong> and allow camera access when prompted.</li>
             <li>Keep your upper body and both hands clearly visible inside the dashed boundary.</li>
             <li>
-              Record one letter, stop the recording, preview and submit it. The mirror control changes the preview only.
+              Record one {recordingLabel}, stop the recording, preview and submit it. The mirror control changes the preview only.
             </li>
           </ol>
         </div>
